@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.view.View
 import android.webkit.CookieManager
 import android.webkit.DownloadListener
@@ -23,8 +24,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import androidx.webkit.WebSettingsCompat
-import androidx.webkit.WebViewFeature
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.net.URLDecoder
 import java.net.URLEncoder
@@ -119,10 +118,6 @@ class MainActivity : AppCompatActivity() {
         webSettings.setAllowUniversalAccessFromFileURLs(true)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             webSettings.safeBrowsingEnabled = false
-        }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            WebSettingsCompat.setForceDark(webSettings, WebSettingsCompat.FORCE_DARK_ON)
         }
 
         CookieManager.getInstance().setAcceptCookie(true)
@@ -227,16 +222,20 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, "Download blob in elaborazione...", Toast.LENGTH_SHORT).show()
             return
         }
-        val request = android.webkit.DownloadManager.Request(Uri.parse(url))
-        request.setAllowedNetworkTypes(android.webkit.DownloadManager.Request.NETWORK_WIFI or android.webkit.DownloadManager.Request.NETWORK_MOBILE)
-        request.setNotificationVisibility(android.webkit.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+        val request = android.app.DownloadManager.Request(Uri.parse(url))
+        request.setAllowedNetworkTypes(android.app.DownloadManager.Request.NETWORK_WIFI or android.app.DownloadManager.Request.NETWORK_MOBILE)
+        request.setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
         request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "TheBuilderEA/${url.substringAfterLast('/')}")
-        val dm = getSystemService(DOWNLOAD_SERVICE) as android.webkit.DownloadManager
+        val dm = getSystemService(DOWNLOAD_SERVICE) as android.app.DownloadManager
         dm.enqueue(request)
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, grantResults: IntArray, deviceId: Int) {
-        super.onRequestPermissionsResult(requestCode, grantResults, deviceId)
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 1001 && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             pendingDownloadUrl?.let { _ ->
                 if (pendingDownloadName != null && pendingMimeType != null) {
