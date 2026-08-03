@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">The Builder EA</string>
+    <string name="download_saved">File salvato: %1$s\n%2$s</string>
+</resources>
